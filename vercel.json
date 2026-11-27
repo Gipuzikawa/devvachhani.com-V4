@@ -1,12 +1,13 @@
 {
   "framework": null,
   "installCommand": "npm ci && npm --prefix studio ci",
-  "buildCommand": "npm run build:deploy",
+  "buildCommand": "npm run build:deploy -- --vercel",
   "outputDirectory": "dist",
   "routes": [
-    { "src": "/.*", "headers": { "Content-Security-Policy": "frame-ancestors 'self'", "Referrer-Policy": "no-referrer" }, "continue": true },
+    { "src": "/studio(?:/.*)?", "headers": { "Content-Security-Policy": "frame-ancestors 'self' https://www.sanity.io", "Referrer-Policy": "no-referrer" }, "continue": true },
+    { "src": "/(?!studio(?:/|$)).*", "headers": { "Content-Security-Policy": "frame-ancestors 'self'", "Referrer-Policy": "no-referrer" }, "continue": true },
     { "src": "/api/preview/(enable|session|content|disable)", "dest": "/api/preview/$1" },
-    { "src": "/api/.*", "status": 404 },
+    { "src": "/api(?:/.*)?", "status": 404 },
     { "handle": "filesystem" },
     { "src": "/studio(?:/.*)?", "dest": "/studio/index.html" },
     { "src": "/.*", "dest": "/index.html" }
