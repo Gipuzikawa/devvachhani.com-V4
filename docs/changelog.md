@@ -7,14 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Sanity cutover preparation — 2026-11-28
+### Sanity migration Phase 6 — 2026-11-28
 
 - Build both browser apps for Vercel with target-specific Sanity configuration,
   a Studio discovery manifest and Node ESM preview functions.
 - Exchange draft grants in same-origin JSON and validate through Sanity with
   POST. Keep staging noindex and protect draft responses.
-- Compare production against all reviewed seeds in a read-only run and document
-  the editor workflow, release gates and separate CMS/frontend recovery.
+- Merge PR #18 after Dev verifies the staging editor workflow. Import and
+  verify 12 production documents and deploy the merge to Vercel Production.
+- Record separate CMS and frontend recovery. Defer the custom-domain cutover
+  and its live acceptance checks.
 
 ### Site settings — 2026-11-27
 

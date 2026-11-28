@@ -1,8 +1,12 @@
 # Project Status
 
-Current handoff: [Sanity session handoff](sanity/session-handoff.md). PR #17
-merged the Site settings migration at `6e058d0`. Phase 6 tracks Vercel Preview,
-production parity and approval gates in its [progress log](sanity/phase-6-progress.md).
+## Current checkpoint — Sanity Phase 6
+
+PR #18 merged at `d43b6a1` after Dev verified editing, previewing and
+publishing in staging. All 12 approved production records were imported and
+verified. The Vercel Production deployment is Ready on its generated URL.
+The custom-domain cutover and canonical browser and Studio acceptance are
+the final open step. See the [Sanity session handoff](sanity/session-handoff.md).
 
 ## Home and the editable hero
 
@@ -75,9 +79,8 @@ It is not evidence that the new async CMS/browser matrix has passed.
 
 - **Article content is placeholder.** The reading page (`/writing/:slug`) still labels its example honestly. Author real essays in Sanity Studio; keep existing heading IDs stable.
 - **Project detail pages exist only for the F-35** (deliberate — the user will derive a reusable template from it before the other two projects get pages). Its content is clearly-labelled lorem placeholder from `Placeholders/Example_Project.md`; the real build log still needs to be written. Cards for the other two projects still link to `/work`.
-- **Production deployment pending.** The Preview target serves development. Production deployment and custom-domain DNS require approval.
 - **No contact form** — the footer's `Contact` link is a plain `mailto:` link, matching the original design.
-- **Acceptance pending.** The verification record tracks HTTP, CDN and browser outcomes separately.
 - **No real favicon/brand mark** — currently the default Vite placeholder. The design system explicitly says "no logo supplied, don't invent one" — needs a real asset from the user, or an explicit decision to keep the plain wordmark-only brand with no favicon glyph.
 - **Homepage animation rework** — the current hero set-piece and home-page choreography need a dedicated redesign brief before implementation.
-- **Remaining Sanity migration** — production import, release and Dev’s live editor acceptance.
+- **Remaining Sanity migration** — approve and complete the domain and DNS
+  cutover, then verify the live website and Dev’s production editor workflow.

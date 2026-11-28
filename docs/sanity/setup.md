@@ -28,9 +28,10 @@ The example keeps its six-minute override and placeholder notice.
 
 - Project: `oir24qey`, **devvachhani.com portfolio**.
 - Sole human administrator verified on 2026-10-31: Dev Vachhani.
-- Public datasets: `development` and `production`. Phase 0 uses development only.
+- Public datasets: `development` for Preview and `production` for Production.
 - Allowed local CORS origin: `https://localhost:3000`, credentials enabled.
-- No production deployment or custom domain has been configured by this work.
+- The Vercel Production deployment is Ready. Custom-domain activation and
+  canonical Studio registration are deferred. See the [Phase 6 handoff](session-handoff.md).
 
 Project management: <https://www.sanity.io/manage/project/oir24qey>.
 
@@ -177,7 +178,8 @@ Sanity CORS with credentials. Register the full URL including `/studio`
 from the Studio directory with `sanity deploy --external --url <studio-url>
 --schema-required --yes`, using the environment for that same target.
 The [editor guide](editor-guide.md) covers the direct Studio workflow and the
-[cutover and recovery guide](phase-6-cutover.md) covers production approval.
+[cutover and recovery guide](phase-6-cutover.md) covers the remaining canonical
+origin setup and acceptance.
 
 Verify API and Studio precedence on Vercel, Studio registration, iframe and
 standalone cookies, and the browser matrix in the [verification record](verification.md).

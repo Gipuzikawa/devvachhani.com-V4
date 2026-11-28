@@ -15,7 +15,12 @@ sessions and allowlisted draft queries. Studio exchanges the short-lived grant i
 a same-origin JSON POST and the server validates it against Sanity with POST.
 The Vercel handlers compile as Node ESM and routes give API and Studio precedence
 over the portfolio fallback. Server credentials stay outside browser bundles.
-See [setup](sanity/setup.md) and [verification](sanity/verification.md).
+
+Vercel Preview uses the Sanity development dataset and its registered Preview
+Studio. The Production target uses the production dataset and
+`https://devvachhani.com` as the canonical preview origin. The deployment is
+Ready. Custom-domain activation, exact-origin CORS and the production Studio
+registration remain the final release step. See the [Phase 6 handoff](sanity/session-handoff.md).
 
 ## Layers
 
