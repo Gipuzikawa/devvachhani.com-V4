@@ -13,7 +13,7 @@
     "studio:check": "npm --prefix studio run check",
     "studio:build": "npm --prefix studio run build",
     "typegen": "npm --prefix studio run typegen",
-    "server:check": "tsc -p tsconfig.server.json",
+    "server:check": "tsc -p api/tsconfig.json && tsc -p tsconfig.server.json",
     "test": "vitest run",
     "check:bundles": "node scripts/sanity/check-bundles.mjs",
     "build:deploy": "node scripts/build-deploy.mjs"

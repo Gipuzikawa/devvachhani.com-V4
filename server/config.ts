@@ -1,4 +1,4 @@
-import { deploymentDataset, deploymentTarget, siteOrigin } from './deploymentEnvironment';
+import { deploymentDataset, deploymentTarget, siteOrigin } from './deploymentEnvironment.js';
 
 export type PreviewConfig = { projectId: string; dataset: string; origin: string; token: string; secret: string; allowLegacyQuery: boolean };
 export const SANITY_API_VERSION = '2026-10-01';

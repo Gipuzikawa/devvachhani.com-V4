@@ -1,5 +1,5 @@
 import { createClient } from '@sanity/client';
-import { SANITY_API_VERSION, type PreviewConfig } from './config';
+import { SANITY_API_VERSION, type PreviewConfig } from './config.js';
 
 export function draftClient(config: PreviewConfig) {
   return createClient({ projectId: config.projectId, dataset: config.dataset,

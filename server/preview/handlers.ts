@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { urlSearchParamPreviewSecret, validatePreviewUrl } from '@sanity/preview-url-secret';
-import { getConfig, type PreviewConfig } from '../config';
-import { draftClient } from '../sanityClient';
-import { parseQueryRequest, queryRegistry } from '../../src/sanity/queryRegistry';
-import { COOKIE_NAME, issueSession, readCookie, sessionCookie, sessionExpiresAt } from './session';
-import { safeRedirect } from './redirect';
-import { validationClient } from './validationClient';
+import { getConfig, type PreviewConfig } from '../config.js';
+import { draftClient } from '../sanityClient.js';
+import { parseQueryRequest, queryRegistry } from '../../src/sanity/queryRegistry.js';
+import { COOKIE_NAME, issueSession, readCookie, sessionCookie, sessionExpiresAt } from './session.js';
+import { safeRedirect } from './redirect.js';
+import { validationClient } from './validationClient.js';
 
 type Action = 'enable' | 'session' | 'content' | 'disable';
 type Dependencies = {
