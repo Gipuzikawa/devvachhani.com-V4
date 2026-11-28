@@ -15,6 +15,27 @@ body {
   background: var(--accent-wash);
 }
 
+.site-nav-links {
+  gap: var(--s-2) 28px;
+}
+
+@media (max-width: 520px) {
+  .site-nav-links {
+    column-gap: var(--s-3);
+  }
+}
+
+/* Fragment scrolling measures the heading before its reveal has settled. */
+[data-article-heading] {
+  scroll-margin-top: max(96px, calc(var(--site-nav-height, 0px) + var(--s-4) + var(--article-anchor-reveal-offset, var(--reveal-rise))));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-article-heading] {
+    --article-anchor-reveal-offset: 0px;
+  }
+}
+
 /* Keep rich marks and links intact around the initial letter. */
 .article-drop-cap::first-letter {
   float: left;
