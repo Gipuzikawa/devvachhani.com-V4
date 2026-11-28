@@ -2,43 +2,53 @@
 
 ## Phase 6 — 2026-11-28
 
-- **Vercel build:** Preview `dpl_A4bPaexj6dhCQW2FTjKfiW9qjdxa` is Ready
-  from `92abc53`. The hosted build compiled all four functions without the
-  original TypeScript diagnostics, passed 300 tests, published the Studio
-  discovery artifacts and found neither configured server credential in
-  the browser output.
-- **Hosted HTTP:** Six portfolio deep links served matching app assets with
-  noindex and self-only framing. Studio root and nested settings served the
-  Studio entry with Dashboard framing and working JavaScript, manifest, schema
-  and tools assets. Unknown API paths returned 404. An unsigned session returned
-  200 and signed-only content returned 401. A foreign origin returned 403.
-- **Log verification:** HTTP 405 rejected the legacy query, invalid JSON grant
-  returned 401 and a valid POST returned 204. The body canary was absent from the
-  available request, invocation and runtime log records. The signed request
-  appeared as a clean POST path in request and invocation logs, with no
-  associated runtime message.
-- **Studio registration:** The exact Preview origin returned credentialed CORS
-  headers. The CLI registered the external `/studio` URL as
-  `p91ghszq5g1t6ysxikalx9pl` with schema deployment required and reported
-  one successful schema deployment.
+- **Build and automated checks:** Preview `dpl_HwnPQE7NHkE26wT9ht7FHbGN68EE`
+  is Ready from `7b2b403`. Vercel built all four Node ESM functions without the
+  original TypeScript diagnostics. Local and hosted builds passed 307 tests
+  across 22 files and scanned both browser apps for configured credentials.
+  Maintained-code lint passed. TypeGen reproduced its two tracked artifacts
+  with eight queries and 39 schema types. The source upload audit covered 183
+  files from a clean archive and found no private paths. The Vercel install
+  audit still reports 16 moderate and three high advisories for the Studio
+  dependency tree. The root install reported zero.
+- **Hosted HTTP:** All six portfolio deep links served matching app assets
+  with noindex and self-only framing. Studio root and nested Site settings
+  served the Studio entry with Dashboard framing and working JavaScript,
+  manifest, schema and tools assets. Unknown API paths returned 404.
+  The unsigned session returned 200, protected content without a session
+  returned 401, and the wrong origin returned 403.
+- **Studio registration:** Sanity returned credentialed CORS for the exact
+  final Preview origin. The earlier Preview origin was retired. CLI
+  registration updated the existing external Studio, required schema deployment,
+  and verified all eight editorial document types on development. Chromium
+  rendered the Studio sign-in screen at the root and nested settings URLs.
+- **Log verification:** Legacy query entry returned 405. The invalid POST
+  canary returned 401 and the signed POST returned 204. The body canary
+  was absent from the available request, invocation and runtime log records.
+  The correlated signed request appeared as a clean POST path with no
+  associated runtime message or credential fields.
 - **Signed hosted HTTP:** A disposable development article was absent at the
-  token-free origin and CDN while its signed index and detail returned the draft.
-  The grant response returned 204 with an empty body and a Secure, HttpOnly,
-  host-only, SameSite=Lax one-hour cookie. Publish became visible at the origin.
-  A subsequent draft stayed private, Exit cleared the browser cookie in the HTTP
-  response, and an unsigned read returned 401. Revision-guarded cleanup succeeded.
-- **CDN:** The primed exact article query reflected publication after 107 checks
-  in 116 seconds on this run.
-- **Browser:** Chromium rendered the actual Studio sign-in UI at the root and
-  nested Site settings route. The managed browser host reported unavailable,
-  leaving account-backed Studio, iframe and standalone browser acceptance open.
-  Three desktop SPA cycles removed F-35 pin spacers and Home split markup.
-  The initial public matrix found shared navigation overflow at 375px in both
-  motion modes.
-- **Production dry run:** All 12 seed rows propose create. Independent origin
-  inventory and stream export show zero editorial records or assets and 12
-  Sanity-managed records. See [backup and target details](phase-6-progress.md)
-  and [separate rollout and recovery procedures](phase-6-cutover.md).
+  token-free origin and CDN while signed index and detail reads returned the
+  draft. The grant response returned 204 with an empty body and a Secure,
+  HttpOnly, host-only, SameSite=Lax one-hour cookie. Publish updated the origin.
+  A subsequent draft stayed private. Exit returned a clearing cookie, an
+  unsigned read returned 401, and revision-guarded cleanup succeeded.
+- **CDN:** The primed exact article query reflected publication after 57 checks
+  in 57 seconds. The earlier Preview took 107 checks in 116 seconds.
+- **Browser:** Hosted Chromium passed the 24 route, width and motion
+  combinations at 1440px and 375px. It covered SPA navigation, touch
+  navigation, Work filters and layout toggles, the Contact hash, direct
+  article fragments and desktop TOC navigation. At 375px the route remained
+  within the viewport and the fragment heading cleared the sticky nav in both
+  motion settings. Three desktop SPA cycles removed F-35 pin spacers and Home
+  split markup. Authenticated Studio Presentation, iframe and standalone
+  behavior, expiry and the owner's hands-on workflow remain pending because
+  the managed browser host is unavailable.
+- **Production dry run:** All 12 reviewed seeds propose create with six
+  production dependency placeholders. An independent authenticated origin
+  inventory and verified stream export show zero editorial records or assets
+  and 12 Sanity-managed records. See [backup and target details](phase-6-progress.md)
+  and the [separate release and recovery procedures](phase-6-cutover.md).
 
 ## Phase 5 — 2026-11-27
 

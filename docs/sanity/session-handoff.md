@@ -7,7 +7,7 @@ PR #17 merged Phase 5 into `development-Area` at `6e058d0`. Phase 6 runs on
 `%TEMP%/devvachhani-sanity-cutover`.
 
 The Vercel Preview serves `oir24qey/development`. Use the exact
-[Preview Studio](https://devvachhani-o183m4ri9-gipuzikawa.vercel.app/studio)
+[Preview Studio](https://devvachhani-hf9n54ak2-gipuzikawa.vercel.app/studio)
 for account-backed editing and Presentation. The registered Studio and
 production dry-run evidence are in the [Phase 6 log](phase-6-progress.md).
 The [verification record](verification.md) distinguishes HTTP, CDN, build
@@ -15,7 +15,7 @@ and browser results. See the [editor guide](editor-guide.md) for the workflow.
 
 ## Continue Phase 6
 
-1. Review the Phase 6 PR against `development-Area` and close the remaining
+1. Review [PR #18](https://github.com/Gipuzikawa/devvachhani.com-V4/pull/18) against `development-Area` and close the remaining
    browser acceptance on the exact Preview origin.
 2. Review the 12 proposed production creates and their six relationships.
    Refresh the backup and independent authenticated raw inventory before

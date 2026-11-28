@@ -39,6 +39,22 @@
   `dpl_A4bPaexj6dhCQW2FTjKfiW9qjdxa` after auditing 183 upload paths.
   [Preview deployment](https://devvachhani-o183m4ri9-gipuzikawa.vercel.app)
 
+## Reviewed staging candidate
+
+- `438aa18` fixes shared navigation overflow at 375px and keeps article
+  anchors clear of the sticky bar. `7b2b403` adds matching build and runtime
+  credential checks. The Node ESM, parity and candidate fixes were
+  independently reviewed.
+- Vercel Preview `dpl_HwnPQE7NHkE26wT9ht7FHbGN68EE` is Ready from `7b2b403`.
+  The hosted and local builds passed 307 tests, and the hosted public and
+  signed HTTP checks passed. See the [verification record](verification.md)
+  for browser, CDN, routing and log evidence.
+- [Preview Studio](https://devvachhani-hf9n54ak2-gipuzikawa.vercel.app/studio) uses `oir24qey/development`.
+  Sanity registered this exact Studio, verified its eight document types
+  and retired the superseded Preview CORS origin.
+  [PR #18](https://github.com/Gipuzikawa/devvachhani.com-V4/pull/18) is open
+  against `development-Area` for human review.
+
 ## Production backup and existing frontend
 
 - A full stream export of `oir24qey/production` was taken before writes. It is
@@ -65,6 +81,8 @@
   authoritative servers returned two apex A records, `3.33.130.190` and
   `15.197.148.33` with TTL 600, and a `www` CNAME to the apex with TTL 3600.
   Both HTTPS names served a page that redirects to the registrar landing path.
+  Vercel found a scope-level record for the domain and reported it needs
+  project assignment to show the required DNS records.
   The [cutover and recovery guide](phase-6-cutover.md) records the proposed
   targets and separate rollback steps. Verify ownership and save a fresh
   provider snapshot before changing DNS.
@@ -82,5 +100,5 @@ ran again after the asset-reference correction in `eeca427` with the same counts
 
 ## Pending
 
-Finish the mobile layout recheck and hands-on Studio browser acceptance.
+Hands-on Studio browser acceptance and human PR review remain open.
 Production writes, deployment and DNS require Dev's separate approvals.
