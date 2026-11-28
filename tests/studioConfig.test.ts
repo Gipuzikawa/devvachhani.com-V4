@@ -58,6 +58,13 @@ describe('Presentation signed entry', () => {
       .find(tool => tool.name === 'presentation')?.options;
   }
 
+  function renderHeader(options: Awaited<ReturnType<typeof presentationOptions>>, props: Record<string, unknown>) {
+    // The Studio has its own React install. Use its renderer for the real header.
+    const { createElement } = studioRequire('react');
+    const { renderToStaticMarkup } = studioRequire('react-dom/server');
+    return renderToStaticMarkup(createElement(options.components.unstable_header.component, props));
+  }
+
   afterEach(() => {
     vi.unstubAllGlobals();
     createPreviewSecret.mockReset();
@@ -70,7 +77,7 @@ describe('Presentation signed entry', () => {
     expect(options.previewUrl).not.toHaveProperty('previewMode');
     const renderDefault = vi.fn().mockReturnValue('default toolbar');
     const props = { canSharePreviewAccess: true, targetOrigin: origin, renderDefault };
-    expect(options.components.unstable_header.component(props)).toBe('default toolbar');
+    expect(renderHeader(options, props)).toBe('default toolbar');
     expect(renderDefault).toHaveBeenCalledWith({ ...props, canSharePreviewAccess: false });
   });
 
@@ -102,12 +109,23 @@ describe('Presentation signed entry', () => {
     expect(createPreviewSecret).not.toHaveBeenCalled();
   });
 
-  it('surfaces only a generic Studio error if exchange fails', async () => {
+  it('opens the clean preview with an accessible Studio alert and retry after exchange fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('{"active":false}'))
-      .mockRejectedValueOnce(new Error('test-studio-secret')));
+      .mockRejectedValueOnce(new Error('test-studio-secret'))
+      .mockResolvedValueOnce(new Response('{"active":false}'))
+      .mockResolvedValueOnce(new Response(null, { status: 204 })));
     createPreviewSecret.mockResolvedValue({ secret: 'test-studio-secret' });
-    const { previewUrl } = await presentationOptions();
-    await expect(previewUrl.initial({ origin })).rejects.toThrow(/^Could not start draft preview[.] Reopen Presentation to retry[.]$/);
+    const options = await presentationOptions();
+    const props = { canSharePreviewAccess: true, targetOrigin: origin, renderDefault: () => 'default toolbar' };
+    await expect(options.previewUrl.initial({ origin })).resolves.toBe(origin);
+    const fallback = renderHeader(options, props);
+    expect(fallback).toContain('default toolbar');
+    expect(fallback).toContain('<span role="alert">Draft preview could not start.</span>');
+    expect(fallback).toContain('<button type="button">Reload Studio</button>');
+    expect(fallback).not.toContain('test-studio-secret');
+
+    await expect(options.previewUrl.initial({ origin })).resolves.toBe(origin);
+    expect(renderHeader(options, props)).toBe('default toolbar');
   });
 });
 

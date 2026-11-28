@@ -6,6 +6,7 @@ import { studioEnvironment } from './environment';
 import { schemaTypes } from './schemaTypes';
 import { singletonDocuments, structure } from './structure';
 import { resolve } from './presentation/resolve';
+import { PreviewHeader, setPreviewEntryFailed } from './presentation/PreviewHeader';
 
 const singletonTypes = new Set(singletonDocuments.map(singleton => singleton.schemaType));
 const { projectId, dataset, origin } = studioEnvironment();
@@ -17,6 +18,7 @@ export default defineConfig({
     // Native preview mode adds the Sanity secret to iframe and popup URLs.
     previewUrl: {
       initial: async ({ client, origin: studioOrigin }) => {
+        setPreviewEntryFailed(false);
         if (studioOrigin !== origin) return origin;
         const options = { credentials: 'same-origin', cache: 'no-store', redirect: 'error' } as const;
         try {
@@ -38,14 +40,16 @@ export default defineConfig({
           });
           if (enabled.status !== 204) throw new Error();
         } catch {
-          throw new Error('Could not start draft preview. Reopen Presentation to retry.');
+          // Resolve the iframe even if the exchange fails so the editor gets
+          // the normal toolbar and an explicit retry action.
+          setPreviewEntryFailed(true);
         }
         // Presentation applies its saved route to this clean origin.
         return origin;
       },
     },
     components: {
-      unstable_header: { component: props => props.renderDefault({ ...props, canSharePreviewAccess: false }) },
+      unstable_header: { component: PreviewHeader },
     },
   })],
   schema: { types: schemaTypes },
