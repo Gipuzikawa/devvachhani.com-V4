@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "sanity dev",
-    "build": "sanity build",
+    "build": "sanity build && sanity manifest extract",
     "check": "tsc --noEmit",
     "typegen": "sanity schema extract --path schema.json --force && sanity typegen generate"
   },
