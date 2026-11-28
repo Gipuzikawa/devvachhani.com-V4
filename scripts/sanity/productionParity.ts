@@ -16,6 +16,9 @@ type Status = 'managed' | 'asset' | 'published' | 'draft' | 'version' | 'private
 type DocumentReport = { id: string; type: string; revision: string; status: Status; changedFields?: string[]; extraFields?: string[] };
 type Conflict = 'source-identity' | 'route-slug' | 'unpublished-target' | 'blocked-dependencies';
 type Action = 'create' | 'match' | 'preserve' | 'conflict';
+type AssetType = 'sanity.imageAsset' | 'sanity.fileAsset';
+type AssetStatus = 'missing' | 'retained' | 'conflict';
+type Reference = { id: string; assetType?: AssetType };
 interface ReadClient {
   fetch: (query: string) => Promise<TargetDocument[]>;
 }
@@ -43,18 +46,42 @@ function slug(body: Record<string, unknown>) {
     ? value.current : undefined;
 }
 
-function references(value: unknown): string[] {
-  if (Array.isArray(value)) return value.flatMap(references);
-  if (!value || typeof value !== 'object') return [];
-  if ('_type' in value && value._type === 'reference' && '_ref' in value && typeof value._ref === 'string') return [value._ref];
-  return Object.values(value).flatMap(references);
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isImageGeometry(value: unknown, type: string, coordinates: readonly string[]): boolean {
+  return isRecord(value) && (value._type === type ||
+    (value._type === undefined && coordinates.every(key => typeof value[key] === 'number')));
+}
+
+function ownerAssetType(owner: Record<string, unknown>): AssetType | undefined {
+  if (owner._type === 'file') return 'sanity.fileAsset';
+  // Sanity can store image objects under an alias while retaining the crop and hotspot types.
+  if (owner._type === 'image' ||
+    isImageGeometry(owner.crop, 'sanity.imageCrop', ['top', 'right', 'bottom', 'left']) ||
+    isImageGeometry(owner.hotspot, 'sanity.imageHotspot', ['x', 'y', 'width', 'height'])) return 'sanity.imageAsset';
+  return undefined;
+}
+
+function references(value: unknown, expectedAssetType?: AssetType): Reference[] {
+  if (Array.isArray(value)) return value.flatMap(item => references(item));
+  if (!isRecord(value)) return [];
+  if (value._type === 'reference' && typeof value._ref === 'string') {
+    const id = value._ref;
+    const assetType = expectedAssetType ?? (id.startsWith('image-') ? 'sanity.imageAsset' :
+      id.startsWith('file-') ? 'sanity.fileAsset' : undefined);
+    return [{ id, assetType }];
+  }
+  return Object.entries(value).flatMap(([key, child]) =>
+    references(child, key === 'asset' ? ownerAssetType(value) : undefined));
 }
 
 function buildSeed(seed: Seed, ids: ReadonlyMap<string, string>) {
   const body = seed.build(ids);
   validateSeedBody(seed, body);
   const expected = new Set(seed.dependencies.map(key => ids.get(key)));
-  const actual = new Set(references(body));
+  const actual = new Set(references(body).map(({ id }) => id));
   if (expected.size !== actual.size || [...actual].some(id => !expected.has(id))) {
     throw new Error('Reviewed fixture contains an undeclared reference.');
   }
@@ -119,10 +146,12 @@ export function buildProductionParity(snapshot: readonly TargetDocument[]) {
         extraFields: Object.keys(document).filter(key => !metadataFields.has(key) && !Object.hasOwn(body, key)).sort(),
       };
     }).sort((a, b) => a.id.localeCompare(b.id));
-    const { changedFields = [], extraFields = [] } = matches.find(document => document.id === published?._id) ?? {};
+    const publishedComparison = matches.find(document => document.id === published?._id);
+    const changedFields = body ? publishedComparison?.changedFields ?? [] : null;
+    const extraFields = body ? publishedComparison?.extraFields ?? [] : null;
     let action: Action = 'create';
     if (conflicts.length) action = 'conflict';
-    else if (published) action = changedFields.length || extraFields.length || candidates.length > 1 ? 'preserve' : 'match';
+    else if (published) action = changedFields?.length || extraFields?.length || candidates.length > 1 ? 'preserve' : 'match';
     if (action !== 'conflict') resolvedIds.set(seed.sourceKey, published?._id ?? pendingSeedId(seed));
     totals[action]++;
 
@@ -136,12 +165,15 @@ export function buildProductionParity(snapshot: readonly TargetDocument[]) {
 
   const assetReferences = documents.flatMap(document => {
     if (['managed', 'asset'].includes(status(document))) return [];
-    const ids = [...new Set(references(document))].filter(id => /^(image|file)-/.test(id)).sort();
-    return ids.map(assetId => {
-      const asset = byId.get(assetId);
-      const type = assetId.startsWith('image-') ? 'sanity.imageAsset' : 'sanity.fileAsset';
-      return { ownerId: document._id, assetId, status: !asset ? 'missing' : asset._type === type ? 'retained' : 'conflict' } as const;
-    });
+    const statuses = new Map<string, AssetStatus>();
+    for (const { id, assetType } of references(document)) {
+      if (!assetType || statuses.get(id) === 'conflict') continue;
+      const asset = byId.get(id);
+      statuses.set(id, !asset ? 'missing' : asset._type === assetType ? 'retained' : 'conflict');
+    }
+    return [...statuses.keys()].sort().map(assetId => ({
+      ownerId: document._id, assetId, status: statuses.get(assetId)!,
+    }));
   });
   const index = documents.map(summarize);
   const count = (kind: Status) => index.filter(document => document.status === kind).length;

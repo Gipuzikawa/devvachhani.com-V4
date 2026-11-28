@@ -101,6 +101,7 @@ describe('production parity from the Phase 1–5 fixtures', () => {
       { _id: 'versions.launch.editor-registration', _type: 'project', _rev: '2', sourceKey: 'project-guest-registration' },
       { _id: 'dcs-a', _type: 'project', _rev: '3', sourceKey: 'project-dcs-companion' },
       { _id: 'dcs-b', _type: 'project', _rev: '4', sourceKey: 'project-dcs-companion' },
+      { _id: 'homePage', _type: 'homePage', _rev: '5', sourceKey: homeKey, heroLead: 'Editor text' },
     ]);
     expect(report.inventory).toMatchObject({ drafts: 1, versions: 1 });
     expect(report.rows.find(row => row.sourceKey === projectKey)).toMatchObject({ action: 'conflict', conflicts: ['unpublished-target'] });
@@ -109,7 +110,10 @@ describe('production parity from the Phase 1–5 fixtures', () => {
     expect(report.rows.find(row => row.sourceKey === homeKey)).toMatchObject({
       action: 'conflict', conflicts: ['blocked-dependencies'],
       blockedDependencies: [projectKey, 'project-guest-registration', 'project-dcs-companion'], referenceIds: {},
+      changedFields: null, extraFields: null,
+      documents: [{ id: 'homePage', type: 'homePage', revision: '5', status: 'published' }],
     });
+    expect(JSON.stringify(report)).not.toContain('Editor text');
   });
 
   it('surfaces editor assets and flags missing or invalid asset references', () => {
@@ -130,6 +134,53 @@ describe('production parity from the Phase 1–5 fixtures', () => {
       { ownerId: 'editor', assetId: 'image-prodAsset-600x400-png', status: 'retained' },
     ]);
     expect(JSON.stringify(report)).not.toContain('private-url');
+  });
+
+  it('checks the asset type required by each owner, including aliased images', () => {
+    const report = buildProductionParity([
+      { _id: 'file-actual-pdf', _type: 'sanity.fileAsset', _rev: '1' },
+      { _id: 'file-aliased-pdf', _type: 'sanity.fileAsset', _rev: '2' },
+      { _id: 'image-actual-600x400-png', _type: 'sanity.imageAsset', _rev: '3' },
+      { _id: 'other-attachment', _type: 'project', _rev: '4' },
+      { _id: 'editor', _type: 'project', _rev: '4',
+        image: { _type: 'image', asset: { _type: 'reference', _ref: 'file-actual-pdf' } },
+        download: { _type: 'file', asset: { _type: 'reference', _ref: 'image-actual-600x400-png' } },
+        photo: {
+          _type: 'captionedMedia', crop: { _type: 'sanity.imageCrop', top: 0, right: 0, bottom: 0, left: 0 },
+          asset: { _type: 'reference', _ref: 'file-aliased-pdf' },
+        },
+        poster: {
+          _type: 'captionedMedia', hotspot: { x: 0.5, y: 0.5, width: 1, height: 1 },
+          asset: { _type: 'reference', _ref: 'other-attachment' },
+        },
+        genericLinks: [{ _type: 'reference', _ref: 'file-actual-pdf' }],
+      },
+    ]);
+    expect(report.assetReferences).toEqual([
+      { ownerId: 'editor', assetId: 'file-actual-pdf', status: 'conflict' },
+      { ownerId: 'editor', assetId: 'file-aliased-pdf', status: 'conflict' },
+      { ownerId: 'editor', assetId: 'image-actual-600x400-png', status: 'conflict' },
+      { ownerId: 'editor', assetId: 'other-attachment', status: 'conflict' },
+    ]);
+  });
+
+  it('reports dangling asset references with nonstandard IDs', () => {
+    const report = buildProductionParity([
+      { _id: 'file-generic-pdf', _type: 'sanity.fileAsset', _rev: '1' },
+      { _id: 'editor', _type: 'project', _rev: '2',
+        image: { _type: 'image', asset: { _type: 'reference', _ref: 'missing-image' } },
+        file: { _type: 'file', asset: { _type: 'reference', _ref: 'missing-download' } },
+        links: [
+          { _type: 'reference', _ref: 'file-generic-pdf' },
+          { _type: 'reference', _ref: 'unrelated-document' },
+        ],
+      },
+    ]);
+    expect(report.assetReferences).toEqual([
+      { ownerId: 'editor', assetId: 'file-generic-pdf', status: 'retained' },
+      { ownerId: 'editor', assetId: 'missing-download', status: 'missing' },
+      { ownerId: 'editor', assetId: 'missing-image', status: 'missing' },
+    ]);
   });
 });
 
