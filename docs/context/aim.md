@@ -6,9 +6,9 @@ make that curiosity legible: catalogue the work like a scholarly index, then bri
 motion, so a technical reader (an admissions committee, a research lead) stops, pays attention, and
 trusts the person behind it.
 
-The frontend remains a Vite SPA. Sanity is being introduced in phases so projects
-and writing can be maintained through draft/preview/publish without source edits.
-Work/project pages are connected; later domains remain static until their migrations.
+The frontend remains a Vite SPA. Sanity lets Dev maintain projects, writing,
+Home, About and shared site copy through draft, preview and publish without
+source edits.
 The two Fable handover documents in `Fable_Handovers/` record the motion-design brief in more depth
 and are useful project history, but are not treated as an authoritative source of current state —
 `docs/context/status.md` and the repository itself are.

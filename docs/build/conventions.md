@@ -3,7 +3,7 @@
 Phase 0 addition: `studio/` owns Studio and its separate install; `server/` and
 `api/` own authenticated preview, and `src/sanity/` owns shared query contracts
 and browser content state. Keep credentials out of `src/` and Studio environment
-variables. Work/project, Writing/article, About and Home use Sanity. Shell copy migrates in Phase 5. See [setup](../sanity/setup.md) before CMS work.
+variables. Work/project, Writing/article, About, Home and shell copy use Sanity. See [setup](../sanity/setup.md) before CMS work.
 
 Read before editing source.
 
@@ -19,7 +19,7 @@ Read before editing source.
   `matchMedia('prefers-reduced-motion')`.
 - `src/styles/tokens/` — the live design-token CSS, copied from `design-export/designSystem/tokens/`.
   Edit here, never in `design-export/`.
-- `src/data/content.ts` — remaining static domains; Work/project, Writing/article, About and shared Home facts come from `src/sanity/`.
+- `src/data/content.ts` — historical seed source. Runtime editorial domains come from `src/sanity/`.
 - `src/components/content/ArticleBody.tsx` — restricted Portable Text rendering; preserve marks, safe links, lists, anchors and static body text. Heading/drop-cap objects normalize through the article adapter.
 - `design-export/` — frozen, read-only reference to the original Claude Design handoff. Never
   edited, never imported at runtime.

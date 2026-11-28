@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Sanity cutover preparation — 2026-11-28
+
+- Build both browser apps for Vercel with target-specific Sanity configuration,
+  a Studio discovery manifest and Node ESM preview functions.
+- Exchange draft grants in same-origin JSON and validate through Sanity with
+  POST. Keep staging noindex and protect draft responses.
+- Compare production against all reviewed seeds in a read-only run and document
+  the editor workflow, release gates and separate CMS/frontend recovery.
+
+### Site settings — 2026-11-27
+
+- Edit the persistent shell’s wordmark, contact and footer copy in Sanity.
+
 ### Articles and Writing — 2026-11-17
 
 - Model article metadata, rich Portable Text, stable anchors/drop caps and the

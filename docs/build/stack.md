@@ -41,14 +41,14 @@ enforce the token/prop adherence spec documented at
 `design-export/designSystem/_adherence.oxlintrc.json` (that file is intent documentation, not an
 active gate).
 
-### Content: Sanity with phased static domains
+### Content: Sanity
 
 Sanity Studio 6.21.0 builds separately at `/studio`; the Vite/React SPA is retained.
 Work/project, Writing/article, About and Home consume generated GROQ contracts and adapters. Published
 browser reads use the Sanity CDN without tokens. Drafts use signed sessions and
 allowlisted Vercel Functions. Credentials stay outside browser code.
 
-Shell settings migrate in Phase 5. `@portabletext/react` renders restricted rich article bodies;
+Site settings supplies the wordmark, contact and footer copy. `@portabletext/react` renders restricted rich article bodies;
 `@sanity/image-url` handles responsive crop/hotspot images.
 Studio's required styled-components dependency is confined to Studio; the portfolio
 keeps its existing plain CSS conventions. See `docs/sanity/setup.md`.
@@ -62,5 +62,5 @@ dependency advisories and the primed CDN timing observation remain documented.
 ### Hosting
 
 Vercel is selected. The combined build assembles the frontend and `dist/studio`,
-with API/Studio routing before SPA fallback. Staging, domain/DNS and production
-dataset cutover remain pending; no deployment has been performed in this work.
+with API/Studio routing before the SPA fallback. Production deployment, dataset
+writes and domain/DNS each require approval. See the [Phase 6 log](../sanity/phase-6-progress.md).

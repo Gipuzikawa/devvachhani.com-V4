@@ -10,7 +10,7 @@ with CMS environment configured, preview verification requires the combined serv
 `npm run test` runs Vitest. `npm run server:check`, `npm run studio:check`, and
 `npm run typegen` check/regenerate the new boundaries. `npm run build:deploy`
 builds both apps and assembles `dist/studio`, with tests and credential scanning.
-Vercel routing/configuration is in `vercel.json`; deployment is not yet verified.
+Vercel routing/configuration is in `vercel.json`. See the [Phase 6 log](../sanity/phase-6-progress.md) for hosted evidence.
 Use the root and Studio environment examples, following
 [Sanity setup](../sanity/setup.md). Tokens are server-only; import tokens stay local.
 
@@ -54,7 +54,8 @@ Runs oxlint.
 ## Deploy
 
 Vercel is selected. `npm run build:deploy` assembles both browser apps, with APIs
-routed through Vercel Functions. Staging verification and custom-domain DNS remain open.
+routed through Node ESM Vercel Functions. The Studio build also assembles its
+Dashboard discovery manifest. Production deployment and DNS require approval.
 
 ## Environment variables
 
@@ -63,5 +64,4 @@ public identifiers, exact origins and server-only credentials.
 
 ## Services
 
-Sanity serves Work/project and Writing/article pages and authenticated preview. Other domains remain
-static until their migrations. Fonts remain self-hosted in `public/fonts/`.
+Sanity serves all editorial routes, the persistent site shell and authenticated preview. Fonts remain self-hosted in `public/fonts/`.

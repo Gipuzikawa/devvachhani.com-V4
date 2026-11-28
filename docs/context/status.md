@@ -1,9 +1,8 @@
 # Status
 
-Phase 4 makes Home’s hero, links, section copy and featured projects editable in
-Sanity. Its shared facts come from About. Shell settings migrate in Phase 5,
-after the Phase 4 PR is reviewed and merged. The [verification record](../sanity/verification.md)
-and [session handoff](../sanity/session-handoff.md) track acceptance evidence.
+Sanity serves Home, About, Work, Writing and the shared site settings. Phase 6
+uses Vercel Preview with the development dataset. See the [verification record](../sanity/verification.md)
+and [session handoff](../sanity/session-handoff.md) for acceptance evidence.
 
 See `docs/project_status.md` for the full, detailed shipped-features log — this file tracks the
 higher-level picture only.
@@ -20,7 +19,8 @@ higher-level picture only.
   (`/writing/f35-development-update`).
 - Three projects, three disciplines and Work settings imported into Sanity development;
   a rerun created zero records and reported zero differences. F-35 detail is enabled;
-  the other two projects remain archive-only. Writing, article pages, About and Home use Sanity.
+  the other two projects remain archive-only. Writing, article pages, About, Home
+  and Site settings use Sanity.
 
 ## Not yet built
 
@@ -28,16 +28,16 @@ higher-level picture only.
   app) — deliberately deferred until a reusable template is derived from the F-35 page.
 - **Real article content** — the one existing article and the F-35 build log are labelled
   placeholder text; real essays haven't been written yet.
-- **Deployment** — Vercel is selected; staging and custom-domain DNS remain open.
-- **Acceptance checks** — browser visuals, iframe cookies and staging remain open. Dated
+- **Deployment** — Vercel Preview is provisioned. Production and custom-domain DNS require approval.
+- **Acceptance checks** — the signed editor workflow needs browser evidence. Dated
   service results are in the verification record.
 - **A real favicon/brand mark** — currently the default Vite placeholder.
 - **Homepage animation rework** — revisit the hero and home-page choreography as a focused design pass.
-- **Remaining Sanity domains** — Phase 5 settings/shell; Phase 6 production import and cutover.
+- **Production CMS** — import and verify the approved seeds and complete the live editorial workflow.
 
 ## Open items
 
-- TODO: staging Vercel verification plus domain/DNS.
+- TODO: complete Phase 6 staging acceptance and obtain production and DNS approvals.
 - TODO: author real long-form essays in Studio's restricted Portable Text editor.
 - TODO: finish the outstanding browser and staging matrix.
 - TODO: define the intended outcome for the homepage animation rework before designing it.
