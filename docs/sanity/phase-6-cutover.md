@@ -1,13 +1,32 @@
 # Phase 6 production cutover and recovery
 
-Production remains behind three approvals from Dev. The proposed targets are
-Sanity `oir24qey/production`, Vercel `gipuzikawa/devvachhani-com` Production,
-and `https://devvachhani.com` as the canonical site and preview origin.
-Use `https://devvachhani.com/studio` for the Studio registration. The proposed
-`www.devvachhani.com` behavior is an HTTPS redirect to the apex. Confirm the
-registrar account and Vercel-assigned DNS values before making that change.
+Dev approved the Sanity import and Vercel Production deployment. The targets
+were `oir24qey/production` and `gipuzikawa/devvachhani-com` Production.
+Both are recorded in the [Phase 6 progress log](phase-6-progress.md).
+Dev deferred the custom-domain cutover. The checklist below starts at that
+step. The import and deployment procedures remain as a record of the work.
 
-## Before approved CMS writes
+## Final step after DNS approval
+
+1. Verify the Ready candidate `dpl_7WQEjfstKCEtgtnohWVQiYAGBWZF`
+   from `d43b6a1`, confirm the registrar account and take a fresh GoDaddy
+   record snapshot. Recheck the project-specific recommendations in Vercel.
+2. Assign both domains to the project, promote the verified candidate, and set
+   `www.devvachhani.com` to redirect to the apex over HTTPS. The proposed DNS
+   records observed on 28 November are two apex A records, `216.198.79.1` and
+   `64.29.17.1` (TTL 600), and a `www` CNAME to
+   `7e20c4d5ba2d317d.vercel-dns-017.com` (TTL 3600). Apply the values confirmed
+   at cutover and preserve all other DNS records. [Vercel domain configuration](https://vercel.com/docs/rest-api/domains/get-a-domain-s-configuration)
+3. Add credentialed Sanity CORS for `https://devvachhani.com` and register
+   `https://devvachhani.com/studio` as an external Studio with required schema
+   deployment against `production`. Verify Dashboard discovery and launch.
+4. Verify TLS and the www redirect, published route and CDN parity, preview API
+   routing and the desktop and 375px rendered routes in both motion modes.
+   Record Dev editing a draft, previewing in Presentation and standalone,
+   publishing, and exiting. Check that public readers only see published
+   changes and confirm the published update on the CDN.
+
+## Approved CMS import procedure
 
 1. Close the Phase 6 PR review and capture its exact commit, deployment project,
    verified Preview and remaining browser findings. Coordinate a short editor
@@ -31,7 +50,7 @@ node node_modules/@sanity/cli/bin/run.js datasets export production <new-private
 node node_modules/@sanity/cli/bin/run.js exec scripts/production-parity.ts --with-user-token -- --project oir24qey --dataset production --mode dry-run
 ```
 
-The 28 November dry run proposes 12 published seeds. Start with the three
+The 28 November dry run proposed 12 published seeds. Start with the three
 disciplines, then create the three projects using the returned production
 discipline IDs. Create the five fixed singletons and the article. Build Home
 after the projects and fill its three references in fixture order. The fixtures
@@ -50,7 +69,7 @@ references resolves to the expected source key and type, and check published
 origin and CDN content on the six routes. The Phase 6 parity command is
 read-only. The existing mutation command is scoped to development.
 
-## Frontend release and rollback
+## Approved Vercel deployment procedure
 
 1. After Vercel Production deployment approval, set the matching three Sanity
    project/dataset pairs, `SITE_ORIGIN=https://devvachhani.com`, a dedicated
@@ -58,15 +77,11 @@ read-only. The existing mutation command is scoped to development.
    credentials in Vercel Production server configuration.
 2. Build from an audited clean archive of the reviewed release commit. Deploy to
    Vercel Production with `--skip-domain`. Capture its ID and generated URL
-   and verify build diagnostics, the six public routes, routing precedence,
-   production dataset parity and credential-free logs before domain activation.
-   The Studio cookie flow uses the final exact origin.
-3. After separate DNS approval, save the current authoritative records and
-   provider snapshot before editing only the approved records. Add the
-   credentialed CORS origin and register the full Studio URL with schema
-   required, against `production`, after the final hostname serves the reviewed
-   site. Verify TLS, apex/www behavior, protected preview, Dashboard/Studio,
-   browser acceptance and Dev's edit, preview and publish workflow.
+   and verify build diagnostics, the six route responses, routing precedence,
+   production dataset parity and log redaction. Rendered browser and Studio
+   checks use the final, CORS-enabled origin.
+
+## Frontend and DNS rollback
 
 For a hosted frontend regression after a known-good Production deployment has
 served the domain, record or retrieve its exact deployment ID, confirm the
@@ -76,10 +91,9 @@ Recheck the domain aliases, API, Studio, route data and published CDN. The
 registered Studio URL and CMS documents remain independent of that deployment
 change. [Vercel Instant Rollback](https://vercel.com/docs/instant-rollback)
 
-The first cutover has no verified eligible prior portfolio deployment. On
-28 November the Vercel Production listing contained only the failed bootstrap.
-The GitHub Pages build reports `main:/docs`, but its live URL returned 404.
-Both custom-domain names served the registrar's `/lander` redirect. If the
+The first cutover has no verified eligible prior portfolio deployment. The
+Vercel bootstrap failed, the GitHub Pages URL returned 404, and both
+custom-domain names served the registrar's `/lander` redirect. If the
 first domain cutover fails and a verified Vercel rollback target is unavailable,
 restore the saved changed DNS records in GoDaddy and verify both authoritative
 servers and public HTTPS after propagation. The observed prior records were

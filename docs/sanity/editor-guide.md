@@ -1,9 +1,10 @@
 # Portfolio editor guide
 
-Open `/studio` on the portfolio origin you want to edit and sign in with the
-Sanity account that has access to project `oir24qey`. Staging uses the
-`development` dataset. The live portfolio will use `production` after cutover.
-Check the environment before publishing.
+Sign in with your Sanity account for project `oir24qey`. Use
+[Preview Studio](https://devvachhani-hf9n54ak2-gipuzikawa.vercel.app/studio)
+for staging edits in `development`. The production dataset is seeded.
+Production editing at `https://devvachhani.com/studio` follows the deferred
+domain cutover and Studio registration. Check the environment before publishing.
 
 ## Where to edit
 

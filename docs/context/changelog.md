@@ -1,7 +1,8 @@
 ## 2026-11-28
 
-- Phase 6 stages the portfolio on Vercel Preview and documents production
-  parity and the separate release approvals.
+- Phase 6 merges as PR #18 after Dev verifies the staging editor workflow.
+  The 12 production seed records are verified and the Vercel Production
+  deployment is Ready. Custom-domain cutover and live acceptance are deferred.
 - Phase 5 made the persistent shell editable in Sanity Studio.
 
 ## 2026-11-17

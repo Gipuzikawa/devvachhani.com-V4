@@ -1,5 +1,8 @@
 # Phase 6 progress
 
+The approved Sanity import and Vercel Production deployment are complete.
+Dev deferred the custom-domain cutover and its live acceptance checks.
+
 ## Integration and staging
 
 - Phase 5 merged into `development-Area` at `6e058d0` after Dev authorized
@@ -52,8 +55,9 @@
 - [Preview Studio](https://devvachhani-hf9n54ak2-gipuzikawa.vercel.app/studio) uses `oir24qey/development`.
   Sanity registered this exact Studio, verified its eight document types
   and retired the superseded Preview CORS origin.
-  [PR #18](https://github.com/Gipuzikawa/devvachhani.com-V4/pull/18) is open
-  against `development-Area` for human review.
+  Dev verified the staging editor and publishing workflow and approved
+  [PR #18](https://github.com/Gipuzikawa/devvachhani.com-V4/pull/18).
+  It merged into `development-Area` at `d43b6a1218ccf38d8d0ce83996f9ab511cceea32`.
 
 ## Production backup and existing frontend
 
@@ -71,25 +75,22 @@
   `%LOCALAPPDATA%/devvachhani-cms-backups/oir24qey-production-20261128T110544Z.tar.gz`.
   It contains empty data, an empty asset map and empty files/images directories.
   SHA-256 `fb26da64fc2b13e7525c264a70989b39b32c1d5e2be83c9a2f48b2c272525d03`.
-  Refresh both before any approved writes.
+  A later snapshot was verified immediately before the approved import.
 - GitHub Pages reports `main:/docs` and latest built commit
   `aec3e22a343e6185df938872145d0ebc0c3fde38`. Its published project URL returned
   HTTP 404. Treat it as a historical build until a working rollback URL is
-  verified. On 28 November the only Vercel Production deployment remained
-  the failed bootstrap.
+  verified. The failed Vercel bootstrap also provided no rollback target.
 - The public apex and www hosts returned HTTP 200 before cutover. GoDaddy's
   authoritative servers returned two apex A records, `3.33.130.190` and
   `15.197.148.33` with TTL 600, and a `www` CNAME to the apex with TTL 3600.
   Both HTTPS names served a page that redirects to the registrar landing path.
-  Vercel found a scope-level record for the domain and reported it needs
-  project assignment to show the required DNS records.
-  The [cutover and recovery guide](phase-6-cutover.md) records the proposed
-  targets and separate rollback steps. Verify ownership and save a fresh
-  provider snapshot before changing DNS.
+  Neither name was assigned to the Vercel project. The
+  [cutover and recovery guide](phase-6-cutover.md) records the proposed targets
+  and separate rollback steps.
 
-## Production parity
+## Production import and parity
 
-The independently reviewed production report proposes 12 creates, zero matches,
+The independently reviewed dry run proposed 12 creates, zero matches,
 zero preserves and zero conflicts. It reports no editor documents, assets or
 asset references. The three projects each depend on a development-independent
 discipline source key. The Home singleton depends on the three project source
@@ -98,7 +99,30 @@ target has no matching editorial documents. The remaining five seeds are the
 article and the Work, Writing, About and Site settings singletons. The dry run
 ran again after the asset-reference correction in `eeca427` with the same counts.
 
-## Pending
+- Before the approved import, the verified stream export
+  `oir24qey-production-20261128T214209Z.tar.gz` contained zero editorial records
+  and assets. SHA-256
+  `c6c436c625fa855c97ee799281f19c4e67f8991e664dfcdbaf6c9608491f90b9`.
+  The export, its separate managed revision snapshot and both create-only
+  journals are in `%LOCALAPPDATA%/devvachhani-cms-backups/`. For recovery, use
+  both `oir24qey-production-create-only.ndjson` and
+  `oir24qey-production-create-only-recovery.ndjson`.
+- The import created the three disciplines, then eight records in a second
+  transaction, then Home. The client rejected the second receipt after Sanity
+  committed the transaction. Sanity History and live revisions confirmed all
+  eight creates before the Home-only recovery. The transaction was not resubmitted.
+- Post-import parity found 12 matches and zero creates, preserves or conflicts.
+  An independent raw origin read reconciled all 12 created revisions, resolved
+  all six strong references and confirmed all 12 managed revisions were
+  preserved. The final inventory contained no assets, drafts or release versions.
 
-Hands-on Studio browser acceptance and human PR review remain open.
-Production writes, deployment and DNS require Dev's separate approvals.
+## Production deployment and final open step
+
+Vercel Production deployment `dpl_7WQEjfstKCEtgtnohWVQiYAGBWZF` is Ready from
+`d43b6a1` at the [generated host](https://devvachhani-6t6v8fi35-gipuzikawa.vercel.app).
+Dev approved the deployment, which used `--skip-domain`. The
+[verification record](verification.md) covers the cloud build, routing, HTTP,
+CDN and the generated-host CORS finding.
+
+Dev deferred the custom-domain cutover. Resume with explicit DNS approval and
+finish the live browser and editor acceptance on the canonical host.

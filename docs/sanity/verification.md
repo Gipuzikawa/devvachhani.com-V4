@@ -1,6 +1,34 @@
 # Sanity implementation verification
 
-## Phase 6 — 2026-11-28
+## Phase 6 production checkpoint — 2026-11-28
+
+- **Import:** Sanity `oir24qey/production` has all 12 approved published
+  records. Independent authenticated origin evidence reconciled the create
+  receipts and six strong references and confirmed that the 12 managed
+  records retained their pre-import revisions. The read-only parity report
+  gives 12 matches and zero creates, preserves or conflicts. See the
+  [backup and recovery evidence](phase-6-progress.md#production-import-and-parity).
+- **CDN:** Eight token-free query projections matched between origin and CDN.
+  The six public route adapters resolved from those results. That checks seed
+  parity. Publish propagation on the final live site is part of acceptance.
+- **Cloud build:** Vercel Production `dpl_7WQEjfstKCEtgtnohWVQiYAGBWZF` is
+  Ready from merge `d43b6a1` after a 307-test build, four Node function builds
+  and a browser bundle credential scan. Deployment used `--skip-domain`.
+- **Hosted HTTP:** All six direct routes served their app and assets. The
+  Studio assets and discovery manifest reported the production dataset.
+  Unknown API routes returned 404. The inactive session returned 200 with
+  private no-store and noindex, unsigned draft content returned 401, the
+  wrong origin returned 403, and legacy draft enable returned 405.
+- **Logs:** The expected 401, 403 and 405 appeared in request and invocation
+  logs. The synthetic invalid-grant marker was absent from those rows and
+  the matching runtime event.
+- **Browser and editor:** Chromium diagnosed Sanity CORS failures for public
+  queries and Studio API calls on the generated deployment host. That host
+  could serve the shell, but the rendered-route matrix could not pass there.
+  The canonical browser matrix and Dev's production edit, preview and publish
+  acceptance follow the deferred [domain cutover](phase-6-cutover.md#final-step-after-dns-approval).
+
+## Phase 6 staging — 2026-11-28
 
 - **Build and automated checks:** Preview `dpl_HwnPQE7NHkE26wT9ht7FHbGN68EE`
   is Ready from `7b2b403`. Vercel built all four Node ESM functions without the
@@ -41,12 +69,13 @@
   article fragments and desktop TOC navigation. At 375px the route remained
   within the viewport and the fragment heading cleared the sticky nav in both
   motion settings. Three desktop SPA cycles removed F-35 pin spacers and Home
-  split markup. Authenticated Studio Presentation, iframe and standalone
-  behavior, expiry and the owner's hands-on workflow remain pending because
-  the managed browser host is unavailable.
-- **Production dry run:** All 12 reviewed seeds propose create with six
+  split markup. Dev separately confirmed editing, previewing and publishing
+  in staging before approving PR #18. The managed browser host was unavailable
+  for independent authenticated Presentation, iframe, standalone and expiry
+  checks.
+- **Production dry run:** All 12 reviewed seeds proposed create with six
   production dependency placeholders. An independent authenticated origin
-  inventory and verified stream export show zero editorial records or assets
+  inventory and verified stream export showed zero editorial records or assets
   and 12 Sanity-managed records. See [backup and target details](phase-6-progress.md)
   and the [separate release and recovery procedures](phase-6-cutover.md).
 

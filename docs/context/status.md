@@ -1,8 +1,9 @@
 # Status
 
 Sanity serves Home, About, Work, Writing and the shared site settings. Phase 6
-uses Vercel Preview with the development dataset. See the [verification record](../sanity/verification.md)
-and [session handoff](../sanity/session-handoff.md) for acceptance evidence.
+merged as PR #18. Dev verified the staging editor workflow, all 12 approved
+production records were imported and verified, and the Vercel Production
+build is Ready. See the [session handoff](../sanity/session-handoff.md).
 
 See `docs/project_status.md` for the full, detailed shipped-features log — this file tracks the
 higher-level picture only.
@@ -28,16 +29,12 @@ higher-level picture only.
   app) — deliberately deferred until a reusable template is derived from the F-35 page.
 - **Real article content** — the one existing article and the F-35 build log are labelled
   placeholder text; real essays haven't been written yet.
-- **Deployment** — Vercel Preview is provisioned. Production and custom-domain DNS require approval.
-- **Acceptance checks** — the signed editor workflow needs browser evidence. Dated
-  service results are in the verification record.
 - **A real favicon/brand mark** — currently the default Vite placeholder.
 - **Homepage animation rework** — revisit the hero and home-page choreography as a focused design pass.
-- **Production CMS** — import and verify the approved seeds and complete the live editorial workflow.
 
 ## Open items
 
-- TODO: complete Phase 6 staging acceptance and obtain production and DNS approvals.
+- TODO: after DNS approval, activate the custom domain and confirm live browser
+  and production editor acceptance. See the [verification record](../sanity/verification.md).
 - TODO: author real long-form essays in Studio's restricted Portable Text editor.
-- TODO: finish the outstanding browser and staging matrix.
 - TODO: define the intended outcome for the homepage animation rework before designing it.
