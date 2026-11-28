@@ -40,6 +40,13 @@ export function deploymentDataset(target: DeploymentTarget): string {
   return target === 'preview' ? 'development' : 'production';
 }
 
+export function previewCredentials(env: NodeJS.ProcessEnv) {
+  const token = env.SANITY_API_READ_TOKEN;
+  const secret = env.PREVIEW_SESSION_SECRET;
+  if (!token || !secret || secret.length < 32) throw new Error('Preview server credentials are missing or invalid.');
+  return { token, secret };
+}
+
 export function validateDeployEnvironment(env: NodeJS.ProcessEnv, target: DeploymentTarget): string {
   const projectId = env.SANITY_PROJECT_ID;
   if (!projectId || !/^[a-z0-9]+$/.test(projectId) ||
@@ -53,6 +60,7 @@ export function validateDeployEnvironment(env: NodeJS.ProcessEnv, target: Deploy
   }
 
   if (env.SANITY_IMPORT_TOKEN) throw new Error('SANITY_IMPORT_TOKEN must stay outside deployment environments.');
+  previewCredentials(env);
   const credentials = SERVER_CREDENTIALS.map(name => env[name]).filter(Boolean);
   const credentialName = /token|secret|password|passwd|credential|(?:api|private|access|auth|signing)[_-]?key/i;
   for (const [name, value] of Object.entries(env)) {
