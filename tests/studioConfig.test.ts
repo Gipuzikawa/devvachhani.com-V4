@@ -1,7 +1,7 @@
 import { createClient } from '@sanity/client';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { resolve } from '../studio/presentation/resolve';
 import { structure } from '../studio/structure';
 
@@ -46,6 +46,69 @@ it('opens five fixed document editors before the three ordinary lists', async ()
     const actions = source.document.actions({ documentId: 'ordinary-doc', schemaType, versionType: 'published', releaseId: undefined });
     expect(actions.map(action => action.action)).toEqual(expect.arrayContaining(['delete', 'duplicate']));
   }
+});
+
+const createPreviewSecret = vi.hoisted(() => vi.fn());
+vi.mock('../studio/node_modules/@sanity/preview-url-secret/dist/create-secret.js', () => ({ createPreviewSecret }));
+
+describe('Presentation signed entry', () => {
+  async function presentationOptions() {
+    const { default: config } = await import('../studio/sanity.config');
+    return config.plugins?.flatMap(plugin => Array.isArray(plugin.tools) ? plugin.tools : [])
+      .find(tool => tool.name === 'presentation')?.options;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    createPreviewSecret.mockReset();
+  });
+
+  it('configures a clean initial resolver, omits native query entry and delegates the header with Share disabled', async () => {
+    const options = await presentationOptions();
+    expect(options.allowOrigins).toEqual([origin]);
+    expect(options.previewUrl.initial).toBeTypeOf('function');
+    expect(options.previewUrl).not.toHaveProperty('previewMode');
+    const renderDefault = vi.fn().mockReturnValue('default toolbar');
+    const props = { canSharePreviewAccess: true, targetOrigin: origin, renderDefault };
+    expect(options.components.unstable_header.component(props)).toBe('default toolbar');
+    expect(renderDefault).toHaveBeenCalledWith({ ...props, canSharePreviewAccess: false });
+  });
+
+  it.each([200, 401])('exchanges the secret before iframe navigation after session status %d', async status => {
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ active: false }), { status }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetch);
+    createPreviewSecret.mockResolvedValue({ secret: 'test-studio-secret' });
+    const client = createClient({ projectId: 'example', dataset: 'development', apiVersion: '2026-10-01', useCdn: false });
+    const { previewUrl } = await presentationOptions();
+    expect(await previewUrl.initial({ client, origin })).toBe(origin);
+    const requestOptions = { credentials: 'same-origin', cache: 'no-store', redirect: 'error' };
+    expect(fetch).toHaveBeenNthCalledWith(1, '/api/preview/session', requestOptions);
+    expect(createPreviewSecret).toHaveBeenCalledWith(client, 'portfolio-presentation', origin + '/studio');
+    expect(fetch).toHaveBeenNthCalledWith(2, '/api/preview/enable', { ...requestOptions, method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: '{"secret":"test-studio-secret"}',
+    });
+  });
+
+  it('reuses an active signed session and skips setup from standalone Studio', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ active: true,
+      projectId: 'example', dataset: 'development', expiresAt: Date.now() + 60_000,
+    })));
+    vi.stubGlobal('fetch', fetch);
+    const { previewUrl } = await presentationOptions();
+    expect(await previewUrl.initial({ origin })).toBe(origin);
+    expect(await previewUrl.initial({ origin: 'http://localhost:3333' })).toBe(origin);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(createPreviewSecret).not.toHaveBeenCalled();
+  });
+
+  it('surfaces only a generic Studio error if exchange fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('{"active":false}'))
+      .mockRejectedValueOnce(new Error('test-studio-secret')));
+    createPreviewSecret.mockResolvedValue({ secret: 'test-studio-secret' });
+    const { previewUrl } = await presentationOptions();
+    await expect(previewUrl.initial({ origin })).rejects.toThrow(/^Could not start draft preview[.] Reopen Presentation to retry[.]$/);
+  });
 });
 
 describe('Presentation route resolution', () => {
