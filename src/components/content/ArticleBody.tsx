@@ -24,7 +24,7 @@ function Heading({ value, children, index }: PortableTextComponentProps<ArticleT
   return <Tag id={value.sectionId} data-article-heading data-reveal style={{ fontFamily: 'var(--font-serif)',
     fontSize: value.style === 'h3' ? 'var(--t-md)' : 'var(--t-lg)', fontWeight: 400, lineHeight: 'var(--lh-snug)', letterSpacing: 'var(--track-tight)',
     color: 'var(--text-strong)', margin: index === 0 ? 0 : 'clamp(44px,7vh,64px) 0 0', paddingBottom: 14,
-    borderBottom: '1px solid var(--border-hairline)', scrollMarginTop: 96 }}>{children}</Tag>;
+    borderBottom: '1px solid var(--border-hairline)' }}>{children}</Tag>;
 }
 const components = {
   block: {

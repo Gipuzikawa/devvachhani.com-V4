@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import type { PreviewConfig } from '../config';
+import type { PreviewConfig } from '../config.js';
 
 export const COOKIE_NAME = '__Host-portfolio-preview';
 export const SESSION_SECONDS = 3600;

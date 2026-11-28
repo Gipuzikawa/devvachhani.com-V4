@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -22,6 +22,21 @@ export function SiteNav({ wordmark = 'Home' }: { wordmark?: string }) {
   const ctaMagnet = useMagnetic<HTMLAnchorElement>({ strength: 0.3 });
   const { pathname } = useLocation();
   const previousPathname = useRef(pathname);
+
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    const shell = nav?.parentElement;
+    if (!nav || !shell) return;
+
+    const measure = () => shell.style.setProperty('--site-nav-height', `${nav.offsetHeight}px`);
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(nav);
+    return () => {
+      observer?.disconnect();
+      shell.style.removeProperty('--site-nav-height');
+    };
+  }, []);
 
   /* One-off entrance on first load (the nav persists across routes): the
      wordmark settles, the cobalt tick stamps in, the index links follow. */
@@ -57,6 +72,8 @@ export function SiteNav({ wordmark = 'Home' }: { wordmark?: string }) {
         top: 0,
         zIndex: 50,
         display: 'flex',
+        flexWrap: 'wrap',
+        gap: 'var(--s-2)',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '18px var(--page-margin)',
@@ -66,11 +83,12 @@ export function SiteNav({ wordmark = 'Home' }: { wordmark?: string }) {
         borderBottom: '1px solid var(--border-hairline)',
       }}
     >
-      <Link to="/" style={{ display: 'flex', alignItems: 'baseline', gap: '10px', textDecoration: 'none' }}>
+      <Link to="/" style={{ display: 'flex', alignItems: 'baseline', gap: '10px', minWidth: 0, textDecoration: 'none' }}>
         <span
           data-nav-brand
           style={{
             display: 'inline-block',
+            overflowWrap: 'anywhere',
             fontFamily: 'var(--font-serif)',
             fontSize: 'var(--t-md)',
             fontWeight: 'var(--w-medium)' as CSSProperties['fontWeight'],
@@ -80,10 +98,10 @@ export function SiteNav({ wordmark = 'Home' }: { wordmark?: string }) {
         >
           {wordmark}
         </span>
-        <span data-nav-tick aria-hidden="true" style={{ width: '7px', height: '7px', background: 'var(--accent)', display: 'inline-block', transform: 'translateY(-2px)' }} />
+        <span data-nav-tick aria-hidden="true" style={{ width: '7px', height: '7px', flexShrink: 0, background: 'var(--accent)', display: 'inline-block', transform: 'translateY(-2px)' }} />
       </Link>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+      <div className="site-nav-links" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
         {links.map((l) => (
           <NavItem key={l.href} link={l} />
         ))}

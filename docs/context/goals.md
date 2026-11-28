@@ -7,7 +7,7 @@
 - Give each real project a detail page that narrates the work (problem → approach → build → test →
   result), once a reusable template exists.
 - Give the site a living "Writing" section with real essays, once they're written.
-- Move editorial content into Sanity so projects and writing can be maintained without source-code edits.
+- Let Dev edit, preview and publish portfolio content in Sanity Studio without source-code edits.
 - Rework the homepage animation so its opening experience remains expressive while serving the portfolio's content.
 - Ship a cohesive motion system — one shared timing/easing vocabulary — rather than a grab-bag of
   effects.

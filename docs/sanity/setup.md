@@ -148,23 +148,39 @@ check, or `-- --prime` before an initial seed to prime the exact CDN query.
 ## Checks and deployment boundary
 
 `npm run typegen` regenerates schema/query types. `npm run build:deploy` checks the
-server, runs tests, builds the frontend and Studio, assembles `dist/studio`, and
+server, runs tests, builds the frontend and Studio, assembles `dist/studio` with its Dashboard discovery manifest, and
 scans browser outputs for configured server credentials. `npm run lint` includes
 warnings in the frozen export; `npm run lint -- --ignore-pattern design-export`
 checks maintained code separately.
 
-Configure Vercel with the commands/routing in `vercel.json`. Root browser variables
-use `VITE_`; Studio variables use `SANITY_STUDIO_`. These public IDs/datasets must
-match server `SANITY_PROJECT_ID`/`SANITY_DATASET`. Set exact HTTPS `SITE_ORIGIN` and
-Studio preview origin per deployment. `SANITY_API_READ_TOKEN` and
-`PREVIEW_SESSION_SECRET` belong only to the server. Never deploy an import token.
-Add only the exact intended origins to Sanity CORS; avoid broad domain wildcards.
+Configure Vercel with the commands and routes in `vercel.json` and enable Vercel
+system variables. Set all three Sanity project IDs and datasets in the target's
+environment. Vercel Preview requires the `development` dataset and Production
+requires `production`. Preview uses the exact HTTPS origin of `VERCEL_URL` when
+`SITE_ORIGIN` is unset. Production requires an explicit HTTPS `SITE_ORIGIN`.
+The build passes that same origin to Studio. If you set
+`SANITY_STUDIO_PREVIEW_ORIGIN` in Vercel, it must match.
 
-Before staging, configure the host/analytics to omit preview secret query strings
-from access logs. APIs send private/no-store, noindex and no-referrer headers;
-these headers cannot redact logs already written by the host. Verify API and Studio
-precedence on Vercel itself, Studio registration, iframe/standalone cookies and the
-browser matrix in `verification.md` before calling Phase 0 complete.
+`SANITY_API_READ_TOKEN` and `PREVIEW_SESSION_SECRET` belong only to the server.
+Keep import tokens and dataset backups outside deployment sources and
+configuration. Use the exact intended origin in Sanity CORS. Use
+`vercel deploy --dry --json --non-interactive` to audit the CLI upload list.
+
+The direct Studio starts draft sessions with a same-origin JSON POST. The
+temporary Sanity secret travels in the request body. Studio and standalone
+preview URLs stay clean. Vercel's Runtime Logs can show search parameters.
+The historical GET smoke scripts use the localhost HTTPS endpoint.
+[Runtime Logs fields](https://vercel.com/docs/logs/runtime)
+
+After verifying the hosted API, allow the exact HTTPS staging origin in
+Sanity CORS with credentials. Register the full URL including `/studio`
+from the Studio directory with `sanity deploy --external --url <studio-url>
+--schema-required --yes`, using the environment for that same target.
+The [editor guide](editor-guide.md) covers the direct Studio workflow and the
+[cutover and recovery guide](phase-6-cutover.md) covers production approval.
+
+Verify API and Studio precedence on Vercel, Studio registration, iframe and
+standalone cookies, and the browser matrix in the [verification record](verification.md).
 
 Public content uses explicit published/CDN queries without a token. Draft content
 requires a signed, one-hour, project/dataset-bound cookie and allowlisted server

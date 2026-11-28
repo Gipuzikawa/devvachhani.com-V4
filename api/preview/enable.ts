@@ -1,2 +1,2 @@
-import { createHandler } from '../../server/preview/handlers';
+import { createHandler } from '../../server/preview/handlers.js';
 export default createHandler('enable');

@@ -11,7 +11,7 @@ function previewDevelopment(environment: Record<string, string>): Plugin {
       const studio = sirv('studio/dist', { dev: true, single: true });
       server.middlewares.use(async (request, response, next) => {
         const pathname = request.url?.split('?')[0] ?? '';
-        if (pathname.startsWith('/api/')) {
+        if (pathname === '/api' || pathname.startsWith('/api/')) {
           const action = /^\/api\/preview\/(enable|session|content|disable)$/.exec(pathname)?.[1];
           if (!action) { response.statusCode = 404; response.end(); return; }
           try {

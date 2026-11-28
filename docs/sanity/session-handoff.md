@@ -1,44 +1,36 @@
 # Sanity session handoff
 
-## Phase 5 review gate — 2026-11-27
+## Phase 6 review gate — 2026-11-28
 
-PR #16 merged Phase 4 into `development-Area` at `8d0cee2`. Phase 5 started
-there on `feature/sanity-site-settings`. Dev reviews and merges this branch
-through its PR to `development-Area`. Start Phase 6 from a fresh branch after
-GitHub and the fetched integration branch confirm the merge.
+PR #17 merged Phase 5 into `development-Area` at `6e058d0`. Phase 6 runs on
+`feature/sanity-vercel-cutover` in the existing isolated worktree at
+`%TEMP%/devvachhani-sanity-cutover`.
 
-The editorial routes and persistent shell read Sanity. Site settings owns the
-wordmark, contact email, footer sign-off, both metadata lines and ordered social
-links. The guarded development import created one singleton and the rerun had
-zero changes. The signed local HTTPS verifier passed for all six route entries.
-See the [Phase 5 progress log](phase-5-migration.md) and
-[verification record](verification.md).
+The Vercel Preview serves `oir24qey/development`. Use the exact
+[Preview Studio](https://devvachhani-hf9n54ak2-gipuzikawa.vercel.app/studio)
+for account-backed editing and Presentation. The registered Studio and
+production dry-run evidence are in the [Phase 6 log](phase-6-progress.md).
+The [verification record](verification.md) distinguishes HTTP, CDN, build
+and browser results. See the [editor guide](editor-guide.md) for the workflow.
 
-## Continue from here
+## Continue Phase 6
 
-1. Read `AGENTS.md`, the approved design and plan, and verification. Refine the
-   Phase 6 checklist on the confirmed integration base before editing.
-2. Recheck Vercel account and project inventory, and confirm the exact owned
-   staging project. Deploy staging with the development dataset, register Studio
-   and schema, and verify routing precedence, origin alignment and noindex.
-3. Recheck browser access. Chrome/Safari Studio sign-in, iframe cookies, all
-   six routes at desktop and 375px, reduced motion, navigation, anchors and
-   browser motion cleanup need live evidence.
-4. Verify the production backup and dry-run parity report. Resolve production
-   references in that dataset. Present conflicts, exact targets and separate
-   frontend/CMS rollback points before asking for approval. Dev must approve
-   production Sanity writes, production deployment and DNS changes.
-5. Finish the editor guide and project documentation after verification. Record
-   production parity and Dev's ability to edit, preview and publish.
+1. Review [PR #18](https://github.com/Gipuzikawa/devvachhani.com-V4/pull/18) against `development-Area` and close the remaining
+   browser acceptance on the exact Preview origin.
+2. Review the 12 proposed production creates and their six relationships.
+   Refresh the backup and independent authenticated raw inventory before
+   any approved CMS writes.
+3. Follow the [cutover and recovery guide](phase-6-cutover.md). Dev separately
+   approves production Sanity writes, the Vercel Production deployment and
+   DNS. Record approved targets, deployment IDs, verification and the
+   separate rollback points.
+4. Record live production parity and Dev's own edit, preview and publish
+   acceptance before closing Phase 6.
 
 ## Working boundaries
 
-Use the existing CLI login. Review source-key conflicts and editor differences.
-Imports share a lock and skip existing records by default. Keep server/import
-tokens out of browser and Studio variables. Preserve the stash, frozen export,
-routes, tokens and motion core.
-
-Run `npm run typegen`, `npm run build:deploy` and
-`npm run lint -- --ignore-pattern design-export` from the root. Use
-`npm run dev:preview` for HTTPS on port 3000 after checking for an existing
-listener. See [setup](setup.md) for account-backed verification.
+Use the existing CLI login. Preserve editor records, Sanity-managed metadata,
+other worktrees and stashes. Keep server/session/import credentials out of
+browser and Studio variables. Preserve the frozen design export, public routes
+and motion core. Run `npm run typegen`, `npm run build:deploy` and
+`npm run lint -- --ignore-pattern design-export` from the root.

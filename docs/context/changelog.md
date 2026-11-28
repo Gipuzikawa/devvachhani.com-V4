@@ -1,3 +1,9 @@
+## 2026-11-28
+
+- Phase 6 stages the portfolio on Vercel Preview and documents production
+  parity and the separate release approvals.
+- Phase 5 made the persistent shell editable in Sanity Studio.
+
 ## 2026-11-17
 
 - Implemented Phase 2 Articles/Writing with guarded development imports and rich

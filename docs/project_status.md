@@ -1,8 +1,8 @@
 # Project Status
 
-Current handoff: [Sanity session handoff](sanity/session-handoff.md). Phase 0/1
-implementation is covered by PRs #11–#13; acceptance limits are recorded separately
-in [verification](sanity/verification.md). PR #14 integrated Phase 2 at d388558.
+Current handoff: [Sanity session handoff](sanity/session-handoff.md). PR #17
+merged the Site settings migration at `6e058d0`. Phase 6 tracks Vercel Preview,
+production parity and approval gates in its [progress log](sanity/phase-6-progress.md).
 
 ## Home and the editable hero
 
@@ -75,9 +75,9 @@ It is not evidence that the new async CMS/browser matrix has passed.
 
 - **Article content is placeholder.** The reading page (`/writing/:slug`) still labels its example honestly. Author real essays in Sanity Studio; keep existing heading IDs stable.
 - **Project detail pages exist only for the F-35** (deliberate — the user will derive a reusable template from it before the other two projects get pages). Its content is clearly-labelled lorem placeholder from `Placeholders/Example_Project.md`; the real build log still needs to be written. Cards for the other two projects still link to `/work`.
-- **Vercel deployment pending.** Combined frontend/Studio build and routing are configured; staging and custom-domain DNS remain open.
+- **Production deployment pending.** The Preview target serves development. Production deployment and custom-domain DNS require approval.
 - **No contact form** — the footer's `Contact` link is a plain `mailto:` link, matching the original design.
-- **Acceptance pending.** Current automated checks total 100 tests; browser/staging and observed primed CDN invalidation timing remain open.
+- **Acceptance pending.** The verification record tracks HTTP, CDN and browser outcomes separately.
 - **No real favicon/brand mark** — currently the default Vite placeholder. The design system explicitly says "no logo supplied, don't invent one" — needs a real asset from the user, or an explicit decision to keep the plain wordmark-only brand with no favicon glyph.
 - **Homepage animation rework** — the current hero set-piece and home-page choreography need a dedicated redesign brief before implementation.
-- **Remaining Sanity migration** — Work/project and Writing/article reads use Sanity. About, Home and settings/shell remain for Phases 3–5; production import/cutover is Phase 6.
+- **Remaining Sanity migration** — production import, release and Dev’s live editor acceptance.

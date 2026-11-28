@@ -2,16 +2,20 @@
 
 ## Sanity content boundary
 
-Work/project, Writing/article, About and Home use typed Sanity queries. Home reads its shared
-facts from About and resolves featured projects in the Home singleton’s order. Shell settings migrate in Phase 5. `studio/` builds
-separately at `/studio`; `src/sanity/` provides generated query contracts, token-free
-published reads, preview session state and cancellable content loading. Animated
+Work/project, Writing/article, About, Home and site settings use typed Sanity queries.
+Home reads shared facts from About and resolves featured projects in the Home singleton’s order.
+The persistent shell reads the Site settings singleton. `studio/` builds separately at
+`/studio`, including the discovery manifest for Sanity Dashboard.
+`src/sanity/` provides generated query contracts, token-free published reads, preview session state and cancellable content loading. Animated
 views mount only after resolution and remount on relevant content revisions.
 Session polling leaves content mounted; explicit refresh keeps same-mode content
 until new data arrives, while exit/expiry immediately masks and clears drafts. Thin Vercel
 handlers in `api/preview/` call `server/` for official secret validation, signed
-sessions and allowlisted draft queries. Server credentials never enter frontend
-modules. See [setup](sanity/setup.md) and [verification](sanity/verification.md).
+sessions and allowlisted draft queries. Studio exchanges the short-lived grant in
+a same-origin JSON POST and the server validates it against Sanity with POST.
+The Vercel handlers compile as Node ESM and routes give API and Studio precedence
+over the portfolio fallback. Server credentials stay outside browser bundles.
+See [setup](sanity/setup.md) and [verification](sanity/verification.md).
 
 ## Layers
 
@@ -24,7 +28,7 @@ Hooks (src/hooks/) + motion core (src/motion/core.ts) — GSAP + ScrollTrigger
   ↓ styled with
 Design tokens (src/styles/) — CSS custom properties
   ↓ fed by
-Data (src/sanity/) — typed CMS reads; src/data/content.ts for remaining static domains
+Data (src/sanity/) — typed CMS reads and shared preview state
 ```
 
 ## Routing
@@ -74,10 +78,8 @@ The Home hero runs a one-off `useGSAP` timeline directly in `Home.tsx` — the r
 
 ## Data
 
-`src/sanity/` serves Work/projects and Writing/articles from Sanity. `src/data/content.ts`
-still supplies Home's featured cards, About facts/skill groups/principles and shell
-props. Its old project/article exports are retained as historical source, not a
-fallback for migrated routes. Versioned import fixtures preserve their original values.
+`src/sanity/` serves all editorial routes and shared shell copy. Versioned
+import fixtures preserve the original values and route identifiers.
 
 Articles use restricted Portable Text: native paragraphs/lists, safe link marks,
 figures and pull quotes. Owned heading and drop-cap paragraph objects store a single
