@@ -24,8 +24,10 @@ export const DUR = {
   base: 0.4,
   slow: 0.7,
   reveal: 0.9,
-  hero: 1.1,
 } as const;
+
+/** Homepage headline line stagger in seconds. Mirrors --stagger-hero-line. */
+export const HERO_LINE_STAGGER = 0.06;
 
 /* Registered from the token cubic-beziers so GSAP and CSS share the
    literal same curves (the old code used 'expo.out', which only
