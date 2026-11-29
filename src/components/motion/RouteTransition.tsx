@@ -30,14 +30,14 @@ export function RouteTransition({ children }: { children: ReactNode }) {
         firstRender.current = false;
         return;
       }
-      gsap.fromTo(
-        ref.current,
-        { opacity: 0, y: 12 },
-        // clearProps: a lingering transform would turn this wrapper into a
-        // containing block for any position:fixed descendant (e.g. a future
-        // reading-progress bar).
-        { opacity: 1, y: 0, duration: DUR.slow, ease: EASE.out, clearProps: 'all' },
-      );
+      if (pathname !== '/') {
+        gsap.fromTo(
+          ref.current,
+          { opacity: 0, y: 12 },
+          // A lingering transform would contain fixed descendants.
+          { opacity: 1, y: 0, duration: DUR.slow, ease: EASE.out, clearProps: 'all' },
+        );
+      }
 
       /* The sweep: a cobalt hairline draws across the top as the new page
          enters — the same line the article's reading-progress bar lives on,

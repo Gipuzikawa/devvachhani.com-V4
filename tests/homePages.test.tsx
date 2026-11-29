@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { StrictMode } from 'react';
+import { App } from '../src/App';
 import { Home } from '../src/pages/Home';
 import { ContentProvider } from '../src/sanity/ContentProvider';
 import type { PreviewStatus } from '../src/sanity/PreviewProvider';
-import { attachTextPressure } from '../src/motion/textPressure';
-import { ScrollTrigger, SplitText } from '../src/motion/core';
+import { ScrollTrigger } from '../src/motion/core';
 import { homeQuery, project, slot, type HomeResult } from './fixtures/homeQuery';
 
 const state = vi.hoisted(() => {
@@ -22,14 +22,8 @@ const state = vi.hoisted(() => {
   return { preview, media };
 });
 vi.mock('../src/sanity/PreviewProvider', () => ({ usePreview: () => state.preview }));
-// GSAP and SplitText run in jsdom. Stub the fine-pointer interaction and
-// font readiness so disposal and stale callbacks can be checked deterministically.
-vi.mock('../src/motion/textPressure', () => ({ attachTextPressure: vi.fn() }));
-
-const disposePressure = vi.fn();
-const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
-function heroEntrance(label: Element) {
-  return gsap.getTweensOf(label).find(tween => tween.vars.opacity === 1)?.parent;
+function heroEntrance(target: Element) {
+  return gsap.getTweensOf(target).find(tween => tween.vars.opacity === 1)?.parent;
 }
 
 function defer<T>() {
@@ -37,14 +31,24 @@ function defer<T>() {
   const promise = new Promise<T>(done => { resolve = done; });
   return { resolve, promise };
 }
-function withDelayedFonts() {
-  const fonts = defer<void>();
-  Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: fonts.promise } });
-  state.media.reduce = false;
-  return fonts;
-}
+
 function tree(transport: Parameters<typeof ContentProvider>[0]['transport']) {
   return <MemoryRouter><ContentProvider transport={transport}><Home /></ContentProvider></MemoryRouter>;
+}
+
+function Navigation() {
+  const navigate = useNavigate();
+  return <>
+    <button onClick={() => { void navigate('/work'); }}>Go to Work</button>
+    <button onClick={() => { void navigate('/'); }}>Go to Home</button>
+    <button onClick={() => { void navigate(-1); }}>Go Back</button>
+  </>;
+}
+
+function app(transport: Parameters<typeof ContentProvider>[0]['transport'], initialPath = '/') {
+  return <MemoryRouter initialEntries={[initialPath]}>
+    <ContentProvider transport={transport}><Navigation /><App /></ContentProvider>
+  </MemoryRouter>;
 }
 function source(loadHome: (active: boolean) => HomeResult | Promise<HomeResult>) {
   return vi.fn().mockImplementation(async (name: string, active: boolean) => name === 'homePage' ? loadHome(active) : []);
@@ -54,13 +58,10 @@ beforeEach(() => {
   state.preview.revision = 0;
   state.media.reduce = true;
   vi.clearAllMocks();
-  vi.mocked(attachTextPressure).mockReturnValue(disposePressure);
 });
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts);
-  else Reflect.deleteProperty(document, 'fonts');
 });
 
 describe('Home content route', () => {
@@ -72,7 +73,7 @@ describe('Home content route', () => {
     });
     const heroLines = data.settings[0].heroLines!;
     heroLines[0].runs![0].text = 'Testing the';
-    render(tree(source(() => data)));
+    render(app(source(() => data)));
     const heading = await screen.findByRole('heading', { level: 1 });
     const lines = Array.from(heading.children);
     expect(lines.map(line => [line.tagName, line.textContent])).toEqual([
@@ -81,6 +82,7 @@ describe('Home content route', () => {
     expect(heading.querySelector('p')).toBeNull();
     expect(lines[1].querySelector('em')?.textContent).toBe('one');
     expect(heading.getAttribute('aria-label')).toBeNull();
+    expect(lines.every(line => !heroEntrance(line))).toBe(true);
     expect(screen.getByText('New introduction.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Explore the archive' }).getAttribute('href')).toBe('/work?view=all');
     expect(screen.getByRole('link', { name: 'Get in touch' }).getAttribute('href')).toBe('#contact');
@@ -171,119 +173,82 @@ describe('Home content route', () => {
     expect(screen.getByRole('heading', { level: 1 })).not.toBe(heading);
   });
 
-  it('ignores delayed fonts for a hero removed before its entrance', async () => {
-    const fonts = withDelayedFonts();
-    const split = vi.spyOn(SplitText, 'create');
-    const view = render(tree(source(() => homeQuery())));
-    await screen.findByText('An introduction.');
-    const heading = view.container.querySelector('h1')!;
-    view.unmount();
-    await act(async () => fonts.resolve());
-    expect(heading.children[0].innerHTML).toBe('Measuring the');
-    expect(split.mock.calls.filter(([targets]) => Array.isArray(targets))).toHaveLength(0);
-    expect(attachTextPressure).not.toHaveBeenCalled();
-  });
+  it('reveals whole lines once in Strict Mode while keeping authored text intact', async () => {
+    state.media.reduce = false;
+    const data = homeQuery({ metaAccent: '<b>Lab</b> &amp; optics' });
+    const firstLine = 'Measuring\u00a0the';
+    data.settings[0].heroLines![0].runs![0].text = firstLine;
+    const transport = source(() => data);
+    const view = render(<StrictMode>{app(transport)}</StrictMode>);
+    const heading = await screen.findByRole('heading', { level: 1 });
+    const lines = Array.from(heading.querySelectorAll<HTMLElement>('[data-hero-line]'));
+    const entrance = heroEntrance(lines[0]);
+    expect(entrance?.duration()).toBeCloseTo(0.82, 2);
+    expect(heading.getAttribute('aria-label')).toBeNull();
+    const label = screen.getByText('<b>Lab</b> &amp; optics');
 
-  it('splits the hero only once when Strict Mode restarts its effect before fonts are ready', async () => {
-    const fonts = withDelayedFonts();
-    const split = vi.spyOn(SplitText, 'create');
-    render(<StrictMode>{tree(source(() => homeQuery()))}</StrictMode>);
-    await screen.findByText('An introduction.');
-    await act(async () => fonts.resolve());
-    expect(split.mock.calls.filter(([targets]) => Array.isArray(targets))).toHaveLength(1);
-  });
+    act(() => { entrance?.pause(0.03); });
+    expect(Number(lines[0].style.opacity)).toBeGreaterThan(0);
+    expect(lines[1].style.opacity).toBe('0');
+    expect(lines[0].textContent).toBe(firstLine);
+    expect(lines[0].children).toHaveLength(0);
+    expect(lines[1].querySelector('em')?.textContent).toBe('one');
+    expect(label.textContent).toBe('<b>Lab</b> &amp; optics');
+    expect(label.children).toHaveLength(0);
 
-  it('preserves an authored nonbreaking space while the hero stays split', async () => {
-    const fonts = withDelayedFonts();
-    const data = homeQuery();
-    const text = 'Measuring\u00a0the';
-    data.settings[0].heroLines![0].runs![0].text = text;
-    const view = render(tree(source(() => data)));
-    await screen.findByText('An introduction.');
-    const line = view.container.querySelector('[data-hero-line]')!;
-    expect(line.textContent).toBe(text);
-    await act(async () => fonts.resolve());
-    expect(line.querySelector('span')).toBeTruthy();
-    expect(line.textContent).toBe(text);
-  });
-
-  it('finishes revealing the hero actions within 2.5 seconds for a long headline', async () => {
-    const fonts = withDelayedFonts();
-    const data = homeQuery();
-    data.settings[0].heroLines![0].runs![0].text = 'Measuring'.repeat(13);
-    const view = render(tree(source(() => data)));
-    await screen.findByText('An introduction.');
-    const actions = view.container.querySelector<HTMLElement>('[data-hero-cta]')!;
-    expect(actions.style.opacity).toBe('0');
-    await act(async () => fonts.resolve());
-    const entrance = heroEntrance(view.container.querySelector('[data-hero-decode]')!);
-    expect(entrance).toBeTruthy();
-    act(() => { entrance?.pause(2.5); });
-    expect(actions.style.opacity).toBe('1');
-  });
-
-  it('keeps the original entrance duration for the seeded headline', async () => {
-    const fonts = withDelayedFonts();
-    const view = render(tree(source(() => homeQuery())));
-    await screen.findByText('An introduction.');
-    await act(async () => fonts.resolve());
-    const entrance = heroEntrance(view.container.querySelector('[data-hero-decode]')!);
-    expect(entrance?.duration()).toBeCloseTo(2.338, 3);
-  });
-
-  it('reverts split DOM and disposes pressure when the hero revision changes', async () => {
-    const fonts = withDelayedFonts();
-    const transport = source(() => state.preview.revision ? homeQuery({ _rev: 'new-hero', heroLead: 'New lead' }) : homeQuery());
-    const view = render(tree(transport));
-    await screen.findByText('An introduction.');
-    const hero = view.container.querySelector('h1')!;
-    const meta = view.container.querySelector('[data-hero-decode]')!;
-    await act(async () => fonts.resolve());
-    expect(hero.querySelector('[data-hero-line] span')).toBeTruthy();
-    const entrance = heroEntrance(meta);
-    const complete = entrance?.eventCallback('onComplete');
-    expect(complete).toBeTypeOf('function');
     act(() => { entrance?.progress(1); });
-    expect(attachTextPressure).toHaveBeenCalledOnce();
-    state.preview.revision++; view.rerender(tree(transport));
+    expect(lines.every(line => !line.style.transform && !line.style.opacity)).toBe(true);
+    expect(view.container.querySelector<HTMLElement>('[data-hero-cta]')?.style.opacity).toBe('');
+    expect(ScrollTrigger.getAll().some(trigger => trigger.trigger === heading.closest('section'))).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Work' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go Back' }));
+    const returnedHeading = await screen.findByRole('heading', { level: 1 });
+    const returnedLine = returnedHeading.firstElementChild!;
+    expect(returnedHeading).not.toBe(heading);
+    expect(heroEntrance(returnedLine)).toBeUndefined();
+    expect(gsap.getTweensOf(returnedHeading.closest('main')!.parentElement!)).toHaveLength(0);
+  });
+
+  it.each(['/work', '/'])('keeps Home still after navigating from %s before the headline appears', async initialPath => {
+    state.media.reduce = false;
+    const pending = defer<HomeResult>();
+    render(app(source(() => pending.promise), initialPath));
+    if (initialPath === '/') fireEvent.click(screen.getByRole('button', { name: 'Go to Work' }));
+    fireEvent.click(screen.getByRole('button', { name: initialPath === '/' ? 'Go Back' : 'Go to Home' }));
+    await act(async () => pending.resolve(homeQuery()));
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(heroEntrance(heading.firstElementChild!)).toBeUndefined();
+    expect(gsap.getTweensOf(heading.closest('main')!.parentElement!)).toHaveLength(0);
+  });
+
+  it('keeps the hero visible on a CMS revision during the entrance', async () => {
+    state.media.reduce = false;
+    const transport = source(() => state.preview.revision ? homeQuery({ _rev: 'new-hero', heroLead: 'New lead' }) : homeQuery());
+    const view = render(app(transport));
+    const heading = await screen.findByRole('heading', { level: 1 });
+    const entrance = heroEntrance(heading.firstElementChild!);
+    expect(entrance).toBeTruthy();
+    act(() => { entrance?.pause(0.3); });
+
+    state.preview.revision++;
+    view.rerender(app(transport));
     await screen.findByText('New lead');
-    expect(hero.children[1].querySelector('em')?.innerHTML).toBe('one');
-    expect(hero.getAttribute('aria-label')).toBeNull();
-    expect(meta.getAttribute('aria-label')).toBeNull();
-    expect(disposePressure).toHaveBeenCalledOnce();
+    const updatedHeading = screen.getByRole('heading', { level: 1 });
+    expect(updatedHeading).not.toBe(heading);
+    expect(heroEntrance(updatedHeading.firstElementChild!)).toBeUndefined();
+    expect(heading.firstElementChild?.getAttribute('style')).toBe('display: block;');
   });
 
-  it('clears temporary labels and rejects completion after an unfinished hero unmounts', async () => {
-    const fonts = withDelayedFonts();
-    const view = render(tree(source(() => homeQuery())));
-    await screen.findByText('An introduction.');
-    const meta = view.container.querySelector('[data-hero-decode]')!;
-    await act(async () => fonts.resolve());
-    const complete = heroEntrance(meta)?.eventCallback('onComplete');
-    expect(complete).toBeTypeOf('function');
-    expect(meta.getAttribute('aria-label')).toBe('Portfolio');
-    view.unmount();
-    complete?.();
-    expect(meta.getAttribute('aria-label')).toBeNull();
-    expect(attachTextPressure).not.toHaveBeenCalled();
-  });
-
-  it('keeps authored label text literal when the hero and section scramble effects settle', async () => {
-    const fonts = withDelayedFonts();
+  it('keeps authored label text literal when the section scramble settles', async () => {
+    state.media.reduce = false;
     const labelText = '<b>Lab</b> &amp; optics';
-    const view = render(tree(source(() => homeQuery({
-      metaAccent: labelText, workHeading: { eyebrow: labelText, title: 'Selected experiments' },
+    render(tree(source(() => homeQuery({
+      workHeading: { eyebrow: labelText, title: 'Selected experiments' },
     }))));
     await screen.findByText('An introduction.');
-    const meta = view.container.querySelector('[data-hero-decode]')!;
     const eyebrow = screen.getByRole('heading', { name: 'Selected experiments' }).closest('header')!
       .querySelector<HTMLElement>('[data-decode]:nth-child(2)')!;
-    await act(async () => fonts.resolve());
-    const entrance = heroEntrance(meta);
-    expect(entrance).toBeTruthy();
-    act(() => { entrance?.progress(1); });
-    expect(meta.textContent).toBe(labelText);
-    expect(meta.children).toHaveLength(0);
 
     act(() => {
       const trigger = ScrollTrigger.getAll().find(item => item.trigger === eyebrow && item.vars.onEnter);
